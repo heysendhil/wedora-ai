@@ -1,0 +1,45 @@
+# Security hardening: don't show exception details/tracebacks in the browser.
+# The app already catches and logs its main failure points (LLM/graph calls,
+# resource initialization) server-side via the standard `logging` module; this
+# setting is defense-in-depth for any exception that isn't explicitly caught,
+# so a stray failure never leaks internal file paths or variable names to
+# whoever is viewing the app. Full details still print to the server console.
+[client]
+showErrorDetails = "none"
+
+# Wedora brand theme: warm ivory + a rich wine/maroon accent (auspicious in
+# Indian weddings), paired with an invitation-style serif for headings and a
+# clean sans-serif for body text. Locked to a single palette (no dark-mode
+# variant) so the brand look stays consistent for every viewer.
+[theme]
+primaryColor = "#8B2942"
+backgroundColor = "#FFFBF5"
+secondaryBackgroundColor = "#FBEFE4"
+textColor = "#3A2317"
+linkColor = "#8B2942"
+borderColor = "#E8D5C4"
+codeBackgroundColor = "#FBEFE4"
+codeTextColor = "#3A2317"
+
+redColor = "#C0392B"
+orangeColor = "#C77D22"
+yellowColor = "#D4A017"
+greenColor = "#3F7D58"
+blueColor = "#3B6E91"
+violetColor = "#7B4B94"
+grayColor = "#8A7A6D"
+
+font = "'Poppins':https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
+headingFont = "'Playfair Display':https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap"
+
+baseRadius = "large"
+buttonRadius = "full"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#FBEFE4"
+secondaryBackgroundColor = "#F3DFCB"
+textColor = "#3A2317"
+borderColor = "#E8D5C4"
+primaryColor = "#8B2942"

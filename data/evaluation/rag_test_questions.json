@@ -1,0 +1,127 @@
+[
+  {
+    "question": "What ceremonies are normally included in a traditional Tamil wedding?",
+    "expected_category": "tamil_wedding",
+    "expected_information": "Should mention rituals such as Nichayathartham, Nalangu, Kashi Yatra, Oonjal, Kanyadanam, Mangalya Dharanam, and Saptapadi, spanning both pre-wedding and wedding-day rituals.",
+    "relevant_source_documents": [
+      "tamil_wedding/tamil_wedding_pre_wedding_rituals.md",
+      "tamil_wedding/tamil_wedding_day_rituals.md"
+    ]
+  },
+  {
+    "question": "What happens during the Oonjal ceremony in a Tamil wedding?",
+    "expected_category": "tamil_wedding",
+    "expected_information": "The bride and groom are seated together on a decorated swing while married women sing traditional songs and offer fruits/sweets; noted as a decoration-heavy, photogenic moment.",
+    "relevant_source_documents": [
+      "tamil_wedding/tamil_wedding_day_rituals.md"
+    ]
+  },
+  {
+    "question": "How do South Indian wedding traditions differ between Tamil, Telugu, Kannada, and Malayali communities?",
+    "expected_category": "south_indian_traditions",
+    "expected_information": "Tamil weddings feature Oonjal and Kashi Yatra; Telugu weddings feature Kanyadanam and Talambralu; Kannada weddings share Telugu-like structure with local variations (e.g. Dhare); Kerala/Malayali weddings vary widely by community (Nair, Syrian Christian, Muslim) and are often shorter.",
+    "relevant_source_documents": [
+      "south_indian_traditions/regional_variations_south_india.md",
+      "south_indian_traditions/south_indian_wedding_traditions_overview.md"
+    ]
+  },
+  {
+    "question": "Why is the muhurtham important when scheduling a South Indian wedding?",
+    "expected_category": "south_indian_traditions",
+    "expected_information": "Muhurtham is the astrologically fixed auspicious time; key rituals like the thali-tying must occur within a narrow window, so the rest of the day's schedule should be built backward from it rather than treated as approximate.",
+    "relevant_source_documents": [
+      "south_indian_traditions/south_indian_wedding_traditions_overview.md",
+      "tamil_wedding/tamil_wedding_day_rituals.md"
+    ]
+  },
+  {
+    "question": "What are the main phases of planning a large wedding?",
+    "expected_category": "wedding_planning",
+    "expected_information": "A phased approach: foundation decisions (budget, guest count, date, style), core bookings, details/guest-experience planning, final logistics, and week-of/day-of execution.",
+    "relevant_source_documents": [
+      "wedding_planning/wedding_planning_overview.md"
+    ]
+  },
+  {
+    "question": "How should a wedding budget typically be allocated across categories?",
+    "expected_category": "wedding_planning",
+    "expected_information": "An illustrative percentage split, e.g. catering ~30-35%, venue ~15-20%, decoration ~8-12%, attire ~8-10%, photography ~6-8%, plus a recommended 8-10% contingency buffer, explicitly framed as illustrative rather than real market pricing.",
+    "relevant_source_documents": [
+      "wedding_planning/wedding_budget_allocation_guide.md"
+    ]
+  },
+  {
+    "question": "What is the traditional course structure of a South Indian banana-leaf wedding meal?",
+    "expected_category": "catering",
+    "expected_information": "A defined course sequence: salt/pickle/papadum first, vegetable curries (poriyal, kootu), sambar-rice, rasam-rice, curd-rice, payasam (often served more than once), and banana at the end.",
+    "relevant_source_documents": [
+      "catering/catering_planning_guide.md"
+    ]
+  },
+  {
+    "question": "What are the differences between traditional and contemporary wedding decoration themes?",
+    "expected_category": "decoration",
+    "expected_information": "Traditional decor uses fresh flowers, banana stalks, mango leaves, and a pillared mandap; contemporary/fusion decor uses mixed florals, drapery, lighting installations, and minimalist or themed set designs.",
+    "relevant_source_documents": [
+      "decoration/decoration_themes_guide.md"
+    ]
+  },
+  {
+    "question": "Which ritual moments should a wedding photographer prioritize capturing?",
+    "expected_category": "photography",
+    "expected_information": "Nalangu, Kashi Yatra, Oonjal, Mangalya Dharanam (the single most important, time-critical moment requiring pre-positioning), Saptapadi, and Talambralu where performed.",
+    "relevant_source_documents": [
+      "photography/photography_planning_guide.md"
+    ]
+  },
+  {
+    "question": "How should outstation guest logistics be managed for a large wedding?",
+    "expected_category": "guest_management",
+    "expected_information": "Identify outstation guests early, arrange accommodation blocks and local transport, and treat this as a dedicated mini-project with its own coordinator given the volume involved at scale (e.g. 300 guests).",
+    "relevant_source_documents": [
+      "guest_management/guest_management_guide.md"
+    ]
+  },
+  {
+    "question": "How should a wedding day schedule be structured around the muhurtham time?",
+    "expected_category": "wedding_schedule",
+    "expected_information": "The schedule should be built backward from the fixed muhurtham window (getting-ready time, ritual sequence, vendor arrival) rather than forward from a nominal start time, since the thali-tying must happen within that exact window.",
+    "relevant_source_documents": [
+      "wedding_schedule/two_day_wedding_schedule_template.md",
+      "tamil_wedding/tamil_wedding_day_rituals.md"
+    ]
+  },
+  {
+    "question": "What is a typical timeline for a two-day traditional wedding?",
+    "expected_category": "wedding_schedule",
+    "expected_information": "Day 1 covers pre-wedding functions in the afternoon/evening (engagement, Nalangu, mehendi, dinner); Day 2 covers early-morning-to-early-afternoon ceremony rituals culminating in the muhurtham, followed by lunch and an optional reception.",
+    "relevant_source_documents": [
+      "wedding_schedule/two_day_wedding_schedule_template.md"
+    ]
+  },
+  {
+    "question": "What wedding planning tasks should be completed 8 to 12 months before the wedding?",
+    "expected_category": "wedding_checklist",
+    "expected_information": "Agree on total budget and guest count, consult a priest/astrologer for muhurtham date options, decide overall style, and shortlist/visit venues.",
+    "relevant_source_documents": [
+      "wedding_checklist/master_wedding_checklist.md"
+    ]
+  },
+  {
+    "question": "What factors should be considered when selecting a wedding venue?",
+    "expected_category": "venues",
+    "expected_information": "Capacity and layout, parking and accessibility, catering/decor policy flexibility (outside vendors allowed or not), cost structure and what's itemized, and availability against the specific muhurtham date/time.",
+    "relevant_source_documents": [
+      "venues/venue_selection_checklist.md",
+      "venues/venue_types_guide.md"
+    ]
+  },
+  {
+    "question": "What are the different types of wedding venues available for a traditional South Indian wedding?",
+    "expected_category": "venues",
+    "expected_information": "Kalyana mandapams, banquet halls/convention centers, resorts/destination venues, temple premises, and community halls, each with different tradeoffs around ritual infrastructure, flexibility, and cost.",
+    "relevant_source_documents": [
+      "venues/venue_types_guide.md"
+    ]
+  }
+]

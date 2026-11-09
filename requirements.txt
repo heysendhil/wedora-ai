@@ -1,0 +1,10 @@
+streamlit
+pandas
+google-genai
+python-dotenv
+pytest
+chromadb
+langchain-google-genai
+langgraph
+fastapi
+uvicorn[standard]

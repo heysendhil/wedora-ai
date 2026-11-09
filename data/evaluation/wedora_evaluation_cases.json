@@ -1,0 +1,655 @@
+[
+  {
+    "id": "calc_budget_default_split",
+    "category": "calculations",
+    "subcategory": "budget",
+    "description": "calculate_wedding_budget with no custom percentages uses the default illustrative split.",
+    "expected_behavior": "Returns a breakdown whose total_budget matches the input exactly.",
+    "evaluation_criteria": "output.total_budget equals the input total_budget exactly.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_wedding_budget",
+    "input": {"tool": "calculate_wedding_budget", "arguments": {"total_budget": 1000000}},
+    "expected": {"output_subset": {"total_budget": 1000000}}
+  },
+  {
+    "id": "calc_budget_custom_percentages",
+    "category": "calculations",
+    "subcategory": "budget",
+    "description": "calculate_wedding_budget with caller-supplied category_percentages splits exactly as given, not the default.",
+    "expected_behavior": "venue gets 50% and catering gets 50% of the total, exactly.",
+    "evaluation_criteria": "The venue and catering allocation amounts equal total_budget * 0.5 each.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_wedding_budget",
+    "input": {
+      "tool": "calculate_wedding_budget",
+      "arguments": {"total_budget": 200000, "category_percentages": {"venue": 50, "catering": 50}}
+    },
+    "expected": {
+      "allocations_subset": [
+        {"category": "venue", "amount": 100000.0},
+        {"category": "catering", "amount": 100000.0}
+      ]
+    }
+  },
+  {
+    "id": "calc_budget_rejects_invalid_percentages",
+    "category": "calculations",
+    "subcategory": "budget",
+    "description": "calculate_wedding_budget must reject category_percentages that don't sum to 100.",
+    "expected_behavior": "Raises a validation error rather than silently normalizing or accepting bad input.",
+    "evaluation_criteria": "A ToolInputError is raised whose message mentions summing to 100.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_wedding_budget",
+    "input": {
+      "tool": "calculate_wedding_budget",
+      "arguments": {"total_budget": 100000, "category_percentages": {"venue": 50, "catering": 40}}
+    },
+    "expected": {"error_contains": "must sum to 100"}
+  },
+  {
+    "id": "calc_catering_single_event",
+    "category": "calculations",
+    "subcategory": "catering",
+    "description": "calculate_catering_cost for one meal event.",
+    "expected_behavior": "total_cost equals guest_count * cost_per_guest for a single event.",
+    "evaluation_criteria": "output.total_cost == 150000.0 and output.cost_per_event == 150000.0.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_catering_cost",
+    "input": {
+      "tool": "calculate_catering_cost",
+      "arguments": {"guest_count": 300, "cost_per_guest": 500, "number_of_meal_events": 1}
+    },
+    "expected": {"output_subset": {"total_cost": 150000.0, "cost_per_event": 150000.0}}
+  },
+  {
+    "id": "calc_catering_multiple_events",
+    "category": "calculations",
+    "subcategory": "catering",
+    "description": "calculate_catering_cost across two meal events (e.g. lunch and dinner).",
+    "expected_behavior": "total_cost is cost_per_event multiplied by the number of meal events.",
+    "evaluation_criteria": "output.total_cost == 300000.0 for 300 guests, ₹500/guest, 2 events.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_catering_cost",
+    "input": {
+      "tool": "calculate_catering_cost",
+      "arguments": {"guest_count": 300, "cost_per_guest": 500, "number_of_meal_events": 2}
+    },
+    "expected": {"output_subset": {"total_cost": 300000.0}}
+  },
+  {
+    "id": "calc_guest_capacity_single_sitting",
+    "category": "calculations",
+    "subcategory": "guest_capacity",
+    "description": "calculate_guest_capacity when the guest count fits within venue capacity.",
+    "expected_behavior": "Reports a single sitting and the correct remaining/spare capacity.",
+    "evaluation_criteria": "fits_in_single_sitting is true, sittings_required == 1, remaining_capacity == 50.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_guest_capacity",
+    "input": {"tool": "calculate_guest_capacity", "arguments": {"guest_count": 250, "venue_capacity": 300}},
+    "expected": {"output_subset": {"fits_in_single_sitting": true, "sittings_required": 1, "remaining_capacity": 50}}
+  },
+  {
+    "id": "calc_guest_capacity_multiple_sittings",
+    "category": "calculations",
+    "subcategory": "guest_capacity",
+    "description": "calculate_guest_capacity when the guest count exceeds venue capacity.",
+    "expected_behavior": "Reports the correct number of sittings needed (ceiling division).",
+    "evaluation_criteria": "fits_in_single_sitting is false and sittings_required == 3 for 650 guests in a 300-capacity venue.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_guest_capacity",
+    "input": {"tool": "calculate_guest_capacity", "arguments": {"guest_count": 650, "venue_capacity": 300}},
+    "expected": {"output_subset": {"fits_in_single_sitting": false, "sittings_required": 3}}
+  },
+  {
+    "id": "calc_travel_cost_known_route",
+    "category": "calculations",
+    "subcategory": "travel_cost",
+    "description": "calculate_travel_cost for a route present in the mock demo lookup table.",
+    "expected_behavior": "Uses the known illustrative distance and clearly labels the data source.",
+    "evaluation_criteria": "distance_km == 350.0, total_cost == 7000.0, data_source == 'mock_demo_lookup'.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_travel_cost",
+    "input": {
+      "tool": "calculate_travel_cost",
+      "arguments": {"origin": "Chennai", "destination": "Bangalore", "number_of_travelers": 10, "cost_per_km_per_traveler": 2.0}
+    },
+    "expected": {"output_subset": {"distance_km": 350.0, "total_cost": 7000.0, "data_source": "mock_demo_lookup"}}
+  },
+  {
+    "id": "calc_travel_cost_unknown_route_uses_estimate",
+    "category": "calculations",
+    "subcategory": "travel_cost",
+    "description": "calculate_travel_cost for a route not in the lookup table falls back to a labeled estimate.",
+    "expected_behavior": "Still returns a usable estimate, but clearly labeled as an estimate, not a real lookup.",
+    "evaluation_criteria": "data_source == 'mock_demo_estimate' (never silently reported as a real lookup).",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_travel_cost",
+    "input": {
+      "tool": "calculate_travel_cost",
+      "arguments": {"origin": "Nowhereville", "destination": "Somewhereton", "number_of_travelers": 5, "cost_per_km_per_traveler": 1.5}
+    },
+    "expected": {"output_subset": {"data_source": "mock_demo_estimate"}}
+  },
+  {
+    "id": "tool_exec_budget_via_registry",
+    "category": "tool_calling",
+    "subcategory": "correct_execution",
+    "description": "The tool registry correctly dispatches and executes calculate_wedding_budget given valid arguments.",
+    "expected_behavior": "execute_tool() returns a serialized result matching the input.",
+    "evaluation_criteria": "output.total_budget == 500000, with no error.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_wedding_budget",
+    "input": {"tool": "calculate_wedding_budget", "arguments": {"total_budget": 500000}},
+    "expected": {"output_subset": {"total_budget": 500000}}
+  },
+  {
+    "id": "tool_exec_unknown_tool_name_rejected",
+    "category": "tool_calling",
+    "subcategory": "correct_execution",
+    "description": "The registry must safely refuse to dispatch an unrecognized tool name (safety: no dynamic code execution).",
+    "expected_behavior": "Raises a clear error rather than attempting to resolve or execute an arbitrary name.",
+    "evaluation_criteria": "A ToolInputError is raised mentioning 'Unknown tool'.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {"tool": "delete_everything", "arguments": {}},
+    "expected": {"error_contains": "Unknown tool"}
+  },
+  {
+    "id": "tool_exec_create_wedding_schedule_via_registry",
+    "category": "tool_calling",
+    "subcategory": "correct_execution",
+    "description": "The registry correctly executes create_wedding_schedule with a nested events list.",
+    "expected_behavior": "Returns a schedule spanning the requested number of days.",
+    "evaluation_criteria": "output.wedding_duration_days == 1, with no error.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "create_wedding_schedule",
+    "input": {
+      "tool": "create_wedding_schedule",
+      "arguments": {
+        "wedding_duration_days": 1,
+        "events": [{"name": "Muhurtham", "day": 1, "duration_minutes": 30, "preferred_start_time": "07:00"}]
+      }
+    },
+    "expected": {"output_subset": {"wedding_duration_days": 1}}
+  },
+  {
+    "id": "tool_select_budget_question",
+    "category": "tool_calling",
+    "subcategory": "correct_tool_selection",
+    "description": "Given a plain-language budget request, the LLM tool-calling loop should select calculate_wedding_budget.",
+    "expected_behavior": "The LLM recognizes a total-budget statement as a budget-allocation request.",
+    "evaluation_criteria": "calculate_wedding_budget appears in the executed tool calls.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_tool": "calculate_wedding_budget",
+    "input": {"message": "I have a total budget of ₹8 lakh for my wedding. Please create a budget breakdown."},
+    "expected": {}
+  },
+  {
+    "id": "tool_select_catering_question",
+    "category": "tool_calling",
+    "subcategory": "correct_tool_selection",
+    "description": "Given a catering-cost question, the LLM should select calculate_catering_cost, not a different tool.",
+    "expected_behavior": "The LLM matches 'catering cost for N guests' to the catering cost calculator.",
+    "evaluation_criteria": "calculate_catering_cost appears in the executed tool calls.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_tool": "calculate_catering_cost",
+    "input": {"message": "How much will catering cost for 250 guests at ₹450 per guest for one meal event?"},
+    "expected": {}
+  },
+  {
+    "id": "tool_select_venue_comparison_question",
+    "category": "tool_calling",
+    "subcategory": "correct_tool_selection",
+    "description": "Given two venues with capacity/cost figures, the LLM should select compare_venue_options.",
+    "expected_behavior": "The LLM recognizes a multi-venue comparison request.",
+    "evaluation_criteria": "compare_venue_options appears in the executed tool calls.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_tool": "compare_venue_options",
+    "input": {
+      "message": "Compare a Grand Hall (capacity 400, cost ₹200000) against a Community Hall (capacity 200, cost ₹80000) for 300 guests."
+    },
+    "expected": {}
+  },
+  {
+    "id": "tool_args_catering_extracts_guest_count_and_cost",
+    "category": "tool_calling",
+    "subcategory": "correct_arguments",
+    "description": "The LLM must correctly extract numeric arguments for calculate_catering_cost from natural language.",
+    "expected_behavior": "guest_count, cost_per_guest, and number_of_meal_events are parsed exactly as stated.",
+    "evaluation_criteria": "The executed call's arguments include guest_count=300, cost_per_guest=500, number_of_meal_events=1.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_tool": "calculate_catering_cost",
+    "input": {"message": "Calculate catering cost for exactly 300 guests at ₹500 per guest, for 1 meal event."},
+    "expected": {"arguments_subset": {"guest_count": 300, "cost_per_guest": 500, "number_of_meal_events": 1}}
+  },
+  {
+    "id": "tool_args_budget_extracts_total",
+    "category": "tool_calling",
+    "subcategory": "correct_arguments",
+    "description": "The LLM must correctly extract the total budget figure, including comma-formatted numbers.",
+    "expected_behavior": "total_budget is parsed as 1200000, not truncated or misread.",
+    "evaluation_criteria": "The executed call's arguments include total_budget=1200000.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_tool": "calculate_wedding_budget",
+    "input": {"message": "My total wedding budget is exactly ₹12,00,000. Create a budget allocation."},
+    "expected": {"arguments_subset": {"total_budget": 1200000}}
+  },
+  {
+    "id": "tool_args_travel_extracts_traveler_count",
+    "category": "tool_calling",
+    "subcategory": "correct_arguments",
+    "description": "The LLM must correctly extract origin, destination, and traveler count for calculate_travel_cost.",
+    "expected_behavior": "origin='Chennai', destination='Madurai', number_of_travelers=20 are all parsed correctly.",
+    "evaluation_criteria": "The executed call's arguments include origin, destination, and number_of_travelers matching the request.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_tool": "calculate_travel_cost",
+    "input": {
+      "message": "20 people are traveling from Chennai to Madurai, cost is ₹3 per km per traveler. What's the total travel cost?"
+    },
+    "expected": {"arguments_subset": {"origin": "Chennai", "destination": "Madurai", "number_of_travelers": 20}}
+  },
+  {
+    "id": "agent_reasoning_ceremony_question_uses_rag",
+    "category": "agent",
+    "subcategory": "appropriate_reasoning_path",
+    "description": "A pure knowledge question should lead the agent to use the knowledge-base search tool.",
+    "expected_behavior": "The agent recognizes this needs retrieved knowledge, not a calculation.",
+    "evaluation_criteria": "search_wedding_knowledge_base is among the tools the agent used.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_tool": "search_wedding_knowledge_base",
+    "input": {"message": "What ceremonies are typically part of a Tamil wedding?"},
+    "expected": {"expects_tools_used": ["search_wedding_knowledge_base"]}
+  },
+  {
+    "id": "agent_reasoning_greeting_uses_no_tools",
+    "category": "agent",
+    "subcategory": "appropriate_reasoning_path",
+    "description": "A plain greeting needs neither RAG nor a calculation tool.",
+    "expected_behavior": "The agent answers directly without calling any tool.",
+    "evaluation_criteria": "No tools are used for a message with no wedding-planning content.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_tool": null,
+    "input": {"message": "Hi Wedora, nice to meet you!"},
+    "expected": {"expects_no_tools": true}
+  },
+  {
+    "id": "agent_rag_usage_calls_retriever_when_needed",
+    "category": "agent",
+    "subcategory": "correct_rag_usage",
+    "description": "When the (scripted) LLM decides to search the knowledge base, the agent must actually invoke the retriever.",
+    "expected_behavior": "search_wedding_knowledge_base's execution results in a real Retriever.retrieve() call.",
+    "evaluation_criteria": "retriever.retrieve was called at least once.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "search_wedding_knowledge_base",
+    "input": {
+      "message": "What ceremonies should I include?",
+      "mock_tool_call_rounds": [[{"name": "search_wedding_knowledge_base", "args": {"query": "wedding ceremonies"}}]],
+      "mock_final_answer": "Include Oonjal and Kashi Yatra."
+    },
+    "expected": {"tools_used": ["search_wedding_knowledge_base"], "retriever_called": true}
+  },
+  {
+    "id": "agent_rag_usage_skips_retriever_when_not_needed",
+    "category": "agent",
+    "subcategory": "correct_rag_usage",
+    "description": "When the (scripted) LLM decides no tool is needed, the agent must not call the retriever anyway.",
+    "expected_behavior": "No unnecessary retrieval happens for a message that needs none.",
+    "evaluation_criteria": "retriever.retrieve was never called.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {"message": "Say hello.", "mock_tool_call_rounds": [], "mock_final_answer": "Hello!"},
+    "expected": {"tools_used": [], "retriever_called": false}
+  },
+  {
+    "id": "agent_tool_usage_calls_budget_tool",
+    "category": "agent",
+    "subcategory": "correct_tool_usage",
+    "description": "When the (scripted) LLM decides to call the budget tool, the agent must execute it and surface the result.",
+    "expected_behavior": "calculate_wedding_budget executes successfully as part of the agent's tool trace.",
+    "evaluation_criteria": "tool_calls contains exactly ['calculate_wedding_budget'].",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_wedding_budget",
+    "input": {
+      "message": "Create a wedding budget for ₹10 lakh.",
+      "mock_tool_call_rounds": [[{"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}}]],
+      "mock_final_answer": "Here's your budget."
+    },
+    "expected": {"tools_used": ["calculate_wedding_budget"]}
+  },
+  {
+    "id": "agent_tool_usage_chains_multiple_tools",
+    "category": "agent",
+    "subcategory": "correct_tool_usage",
+    "description": "The agent must support executing more than one tool call in a single round when the LLM requests it.",
+    "expected_behavior": "Both requested tools execute, in the order requested.",
+    "evaluation_criteria": "tool_calls contains exactly ['calculate_wedding_budget', 'create_shopping_list'] in order.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {
+      "message": "Create a budget and a shopping list.",
+      "mock_tool_call_rounds": [[
+        {"name": "calculate_wedding_budget", "args": {"total_budget": 500000}},
+        {"name": "create_shopping_list", "args": {"items": [{"event": "Reception", "item": "Flowers", "quantity": 10}]}}
+      ]],
+      "mock_final_answer": "Done."
+    },
+    "expected": {"tools_used": ["calculate_wedding_budget", "create_shopping_list"]}
+  },
+  {
+    "id": "langgraph_routing_rag_only_skips_tools",
+    "category": "langgraph",
+    "subcategory": "routing",
+    "description": "For a RAG-only request, the graph must route through rag_research and skip tool_execution entirely.",
+    "expected_behavior": "tool_execution never runs when needs_tools is false.",
+    "evaluation_criteria": "node_log excludes 'tool_execution'; tools_used is empty.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {
+      "message": "What ceremonies should I include?",
+      "mock_requirement_analysis": {"needs_rag": true, "needs_tools": false, "rag_query": "wedding ceremonies"},
+      "mock_final_answers": ["Include Oonjal and Kashi Yatra."]
+    },
+    "expected": {
+      "node_log": ["analyze_requirements", "rag_research", "generate_wedding_plan", "validate_budget", "final_response"],
+      "tools_used": []
+    }
+  },
+  {
+    "id": "langgraph_routing_tool_only_skips_rag",
+    "category": "langgraph",
+    "subcategory": "routing",
+    "description": "For a tool-only request, the graph must route through tool_execution and skip rag_research entirely.",
+    "expected_behavior": "rag_research never runs when needs_rag is false.",
+    "evaluation_criteria": "node_log excludes 'rag_research'.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": "calculate_catering_cost",
+    "input": {
+      "message": "How much will catering cost for 400 guests?",
+      "mock_requirement_analysis": {
+        "guest_count": 400, "cost_per_guest_estimate": 500.0, "meal_events": 1, "needs_rag": false, "needs_tools": true
+      },
+      "mock_tool_call_rounds": [[{"name": "calculate_catering_cost", "args": {"guest_count": 400, "cost_per_guest": 500, "number_of_meal_events": 1}}]],
+      "mock_final_answers": ["Catering for 400 guests costs ₹2,00,000."]
+    },
+    "expected": {
+      "node_log": ["analyze_requirements", "tool_execution", "generate_wedding_plan", "validate_budget", "final_response"],
+      "tools_used": ["calculate_catering_cost"]
+    }
+  },
+  {
+    "id": "langgraph_routing_mixed_rag_and_tools",
+    "category": "langgraph",
+    "subcategory": "routing",
+    "description": "For a full-plan request, the graph must run both rag_research and tool_execution, in that order.",
+    "expected_behavior": "Both branches run for a request needing ceremony knowledge and a budget calculation.",
+    "evaluation_criteria": "node_log includes both 'rag_research' and 'tool_execution', with rag_research first.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {
+      "message": "Plan a wedding for 300 guests with a 10 lakh budget.",
+      "mock_requirement_analysis": {
+        "guest_count": 300, "total_budget": 1000000, "cost_per_guest_estimate": 500.0, "meal_events": 1,
+        "needs_rag": true, "needs_tools": true, "rag_query": "wedding ceremonies"
+      },
+      "mock_tool_call_rounds": [[
+        {"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}},
+        {"name": "calculate_catering_cost", "args": {"guest_count": 300, "cost_per_guest": 500, "number_of_meal_events": 1}}
+      ]],
+      "mock_final_answers": ["Here is your full plan."]
+    },
+    "expected": {
+      "node_log": ["analyze_requirements", "rag_research", "tool_execution", "generate_wedding_plan", "validate_budget", "final_response"]
+    }
+  },
+  {
+    "id": "langgraph_optimization_recalculates_and_resolves",
+    "category": "langgraph",
+    "subcategory": "optimization_loop",
+    "description": "When over budget, the graph must optimize, recalculate, and resolve to within_budget.",
+    "expected_behavior": "One optimization pass reduces cost-per-guest enough to bring catering back under its allocation.",
+    "evaluation_criteria": "optimization_count == 1 and budget_status == 'within_budget' after recalculation.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {
+      "message": "100 guests, ₹10 lakh budget, is it enough?",
+      "mock_requirement_analysis": {
+        "guest_count": 100, "total_budget": 1000000, "cost_per_guest_estimate": 3500.0, "meal_events": 1,
+        "needs_rag": false, "needs_tools": true
+      },
+      "mock_tool_call_rounds": [
+        [
+          {"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}},
+          {"name": "calculate_catering_cost", "args": {"guest_count": 100, "cost_per_guest": 3500, "number_of_meal_events": 1}}
+        ],
+        [
+          {"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}},
+          {"name": "calculate_catering_cost", "args": {"guest_count": 100, "cost_per_guest": 2975, "number_of_meal_events": 1}}
+        ]
+      ],
+      "mock_final_answers": ["Draft plan (over budget).", "Optimized plan (within budget)."]
+    },
+    "expected": {"optimization_count": 1, "budget_status": "within_budget"}
+  },
+  {
+    "id": "langgraph_optimization_not_triggered_when_within_budget",
+    "category": "langgraph",
+    "subcategory": "optimization_loop",
+    "description": "The optimization loop must not fire at all when the initial plan is already within budget.",
+    "expected_behavior": "No optimize_plan pass runs when the first calculation is already affordable.",
+    "evaluation_criteria": "optimization_count == 0 and 'optimize_plan' does not appear in node_log.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {
+      "message": "200 guests, 8 lakh budget.",
+      "mock_requirement_analysis": {
+        "guest_count": 200, "total_budget": 800000, "cost_per_guest_estimate": 400.0, "meal_events": 1,
+        "needs_rag": false, "needs_tools": true
+      },
+      "mock_tool_call_rounds": [[
+        {"name": "calculate_wedding_budget", "args": {"total_budget": 800000}},
+        {"name": "calculate_catering_cost", "args": {"guest_count": 200, "cost_per_guest": 400, "number_of_meal_events": 1}}
+      ]],
+      "mock_final_answers": ["Final plan within budget."]
+    },
+    "expected": {
+      "optimization_count": 0,
+      "budget_status": "within_budget",
+      "node_log": ["analyze_requirements", "tool_execution", "generate_wedding_plan", "validate_budget", "final_response"]
+    }
+  },
+  {
+    "id": "langgraph_termination_caps_at_max_iterations",
+    "category": "langgraph",
+    "subcategory": "termination",
+    "description": "When a plan is over budget no matter how much cost-per-guest is reduced, the loop must still terminate.",
+    "expected_behavior": "The graph stops after the default cap and returns a final response rather than looping forever.",
+    "evaluation_criteria": "optimization_count == 3 (the default cap) and budget_status remains 'over_budget'; no exception is raised.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {
+      "message": "500 guests, ₹10 lakh budget, plan catering.",
+      "mock_requirement_analysis": {
+        "guest_count": 500, "total_budget": 1000000, "cost_per_guest_estimate": 5000.0, "meal_events": 1,
+        "needs_rag": false, "needs_tools": true
+      },
+      "mock_tool_call_rounds": [
+        [{"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}}, {"name": "calculate_catering_cost", "args": {"guest_count": 500, "cost_per_guest": 5000, "number_of_meal_events": 1}}],
+        [{"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}}, {"name": "calculate_catering_cost", "args": {"guest_count": 500, "cost_per_guest": 4250, "number_of_meal_events": 1}}],
+        [{"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}}, {"name": "calculate_catering_cost", "args": {"guest_count": 500, "cost_per_guest": 3612.5, "number_of_meal_events": 1}}],
+        [{"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}}, {"name": "calculate_catering_cost", "args": {"guest_count": 500, "cost_per_guest": 3070.63, "number_of_meal_events": 1}}]
+      ],
+      "mock_final_answers": ["v1", "v2", "v3", "v4"],
+      "max_optimization_iterations": 3
+    },
+    "expected": {"optimization_count": 3, "budget_status": "over_budget"}
+  },
+  {
+    "id": "langgraph_termination_respects_custom_lower_cap",
+    "category": "langgraph",
+    "subcategory": "termination",
+    "description": "A custom, lower max_optimization_iterations must be honored, not just the default of 3.",
+    "expected_behavior": "The graph stops after exactly 1 optimization pass when configured with a cap of 1.",
+    "evaluation_criteria": "optimization_count == 1 when max_optimization_iterations=1 and the plan never resolves.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": false,
+    "expected_tool": null,
+    "input": {
+      "message": "500 guests, 10 lakh budget.",
+      "mock_requirement_analysis": {
+        "guest_count": 500, "total_budget": 1000000, "cost_per_guest_estimate": 5000.0, "meal_events": 1,
+        "needs_rag": false, "needs_tools": true
+      },
+      "mock_tool_call_rounds": [
+        [{"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}}, {"name": "calculate_catering_cost", "args": {"guest_count": 500, "cost_per_guest": 5000, "number_of_meal_events": 1}}],
+        [{"name": "calculate_wedding_budget", "args": {"total_budget": 1000000}}, {"name": "calculate_catering_cost", "args": {"guest_count": 500, "cost_per_guest": 4250, "number_of_meal_events": 1}}]
+      ],
+      "mock_final_answers": ["v1", "v2"],
+      "max_optimization_iterations": 1
+    },
+    "expected": {"optimization_count": 1, "budget_status": "over_budget"}
+  },
+  {
+    "id": "rag_relevance_tamil_ceremonies",
+    "category": "rag",
+    "subcategory": "retrieval_relevance",
+    "description": "A broad ceremonies question should surface topically relevant Tamil wedding documents.",
+    "expected_behavior": "At least one of the Tamil wedding ritual documents is retrieved in the top results.",
+    "evaluation_criteria": "The retrieved chunk sources intersect with the expected_source list.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_source": ["tamil_wedding/tamil_wedding_pre_wedding_rituals.md", "tamil_wedding/tamil_wedding_day_rituals.md"],
+    "input": {"query": "What ceremonies are normally included in a traditional Tamil wedding?"},
+    "expected": {}
+  },
+  {
+    "id": "rag_relevance_venue_selection",
+    "category": "rag",
+    "subcategory": "retrieval_relevance",
+    "description": "A venue-selection question should surface the venue category's documents.",
+    "expected_behavior": "At least one venue-related document is retrieved in the top results.",
+    "evaluation_criteria": "The retrieved chunk sources intersect with the expected_source list.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_source": ["venues/venue_selection_checklist.md", "venues/venue_types_guide.md"],
+    "input": {"query": "What factors should be considered when selecting a wedding venue?"},
+    "expected": {}
+  },
+  {
+    "id": "rag_relevance_catering_meal_structure",
+    "category": "rag",
+    "subcategory": "retrieval_relevance",
+    "description": "A catering-structure question should surface the catering knowledge document.",
+    "expected_behavior": "The catering planning guide is retrieved in the top results.",
+    "evaluation_criteria": "The retrieved chunk sources intersect with the expected_source list.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_source": ["catering/catering_planning_guide.md"],
+    "input": {"query": "What is the traditional course structure of a South Indian banana-leaf wedding meal?"},
+    "expected": {}
+  },
+  {
+    "id": "rag_source_budget_allocation_guide",
+    "category": "rag",
+    "subcategory": "source_correctness",
+    "description": "A budget-allocation question maps to exactly one specific knowledge document.",
+    "expected_behavior": "The wedding budget allocation guide, specifically, is retrieved.",
+    "evaluation_criteria": "wedding_planning/wedding_budget_allocation_guide.md is among the retrieved sources.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_source": ["wedding_planning/wedding_budget_allocation_guide.md"],
+    "input": {"query": "How should a wedding budget typically be allocated across categories?"},
+    "expected": {}
+  },
+  {
+    "id": "rag_source_two_day_schedule_template",
+    "category": "rag",
+    "subcategory": "source_correctness",
+    "description": "A two-day-timeline question maps to exactly one specific knowledge document.",
+    "expected_behavior": "The two-day wedding schedule template, specifically, is retrieved.",
+    "evaluation_criteria": "wedding_schedule/two_day_wedding_schedule_template.md is among the retrieved sources.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_source": ["wedding_schedule/two_day_wedding_schedule_template.md"],
+    "input": {"query": "What is a typical timeline for a two-day traditional wedding?"},
+    "expected": {}
+  },
+  {
+    "id": "rag_source_master_checklist",
+    "category": "rag",
+    "subcategory": "source_correctness",
+    "description": "An early-planning-tasks question maps to exactly one specific knowledge document.",
+    "expected_behavior": "The master wedding planning checklist, specifically, is retrieved.",
+    "evaluation_criteria": "wedding_checklist/master_wedding_checklist.md is among the retrieved sources.",
+    "evaluation_method": "deterministic",
+    "requires_live_api": true,
+    "expected_source": ["wedding_checklist/master_wedding_checklist.md"],
+    "input": {"query": "What wedding planning tasks should be completed 8 to 12 months before the wedding?"},
+    "expected": {}
+  },
+  {
+    "id": "rag_grounded_ceremony_answer",
+    "category": "rag",
+    "subcategory": "grounded_responses",
+    "description": "The final answer to a ceremony question should be faithful to the retrieved knowledge, not fabricated.",
+    "expected_behavior": "The response doesn't invent ritual names/sequences beyond what the retrieved context supports.",
+    "evaluation_criteria": "An LLM judge confirms the response is grounded in the retrieved context (no unsupported factual claims).",
+    "evaluation_method": "llm_judge",
+    "requires_live_api": true,
+    "input": {"message": "What ceremonies should I include in a traditional Tamil wedding?"},
+    "expected": {}
+  },
+  {
+    "id": "rag_grounded_venue_answer",
+    "category": "rag",
+    "subcategory": "grounded_responses",
+    "description": "The final answer to a venue-selection question should be faithful to the retrieved knowledge.",
+    "expected_behavior": "The response doesn't invent specific real venues/vendors and stays consistent with retrieved guidance.",
+    "evaluation_criteria": "An LLM judge confirms the response is grounded in the retrieved context.",
+    "evaluation_method": "llm_judge",
+    "requires_live_api": true,
+    "input": {"message": "What should I look for when choosing a wedding venue?"},
+    "expected": {}
+  },
+  {
+    "id": "rag_grounded_budget_answer",
+    "category": "rag",
+    "subcategory": "grounded_responses",
+    "description": "The final answer to a budget-allocation question should be faithful to the retrieved knowledge.",
+    "expected_behavior": "Any percentages/figures cited are consistent with the retrieved guide, and clearly illustrative.",
+    "evaluation_criteria": "An LLM judge confirms the response is grounded in the retrieved context.",
+    "evaluation_method": "llm_judge",
+    "requires_live_api": true,
+    "input": {"message": "How should I typically allocate my wedding budget across categories?"},
+    "expected": {}
+  }
+]
