@@ -8,3 +8,41 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 data/chroma_db/
+
+# --- Security hardening (security audit, 2026-12-17) ---
+# Local environment files of any kind; templates stay tracked.
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.local.example
+.envrc
+# Keys, certificates and cloud credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+*credentials*.json
+service-account*.json
+gcp-key*.json
+# Logs and local databases (vector stores are rebuilt by scripts/build_knowledge_base.py)
+*.log
+logs/
+*.sqlite3
+chroma_db/
+# Stray Chroma folder named after a stringified Settings object (old path bug)
+Settings(*/
+# Node / Next.js build output (also in frontend/.gitignore)
+node_modules/
+.next/
+out/
+coverage/
+# Python test/coverage output
+.coverage
+htmlcov/
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp

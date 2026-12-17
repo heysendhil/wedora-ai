@@ -1,0 +1,4 @@
+# Reviewed false positives (security audit, 2026-12-17).
+# Fake key in an error-message fixture used to test key redaction; not a real credential.
+874d093b370979377327bf30a2cf81c612db5a5f:tests/test_streamlit_app.py:generic-api-key:30
+tests/test_streamlit_app.py:generic-api-key:30
